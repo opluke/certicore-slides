@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CertiCore Agent Memory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0B1226;overflow:hidden}
+body{font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',Arial,sans-serif}
+h1,h2,h3,p{margin:0}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#F5F6FA}
+table{border-collapse:collapse}
+th,td{padding:0.35em 0.6em;border-bottom:1px solid #C3CADB}
+th{font-weight:700;border-bottom:3px solid #14213D}
+body{font-family:'Noto Sans TC',Arial,sans-serif;color:#14213D}
+section{padding:128px;background:#F5F6FA;display:flex;flex-direction:column}
+.dark{background:#14213D}
+h1{font-size:112px;font-weight:700;line-height:1.1;color:#F5F6FA}
+h2{font-size:64px;font-weight:700;line-height:1.2;color:#14213D}
+h3{font-size:40px;font-weight:700;line-height:1.3;color:#14213D}
+p{font-size:30px;line-height:1.5;color:#3D4A66}
+.eyebrow{font-size:24px;font-weight:700;color:#2456C8;letter-spacing:4px;margin-bottom:12px}
+.eyebrow-dark{font-size:24px;font-weight:700;color:#9DB8FF;letter-spacing:4px;margin-bottom:12px}
+.on-dark{color:#F5F6FA}
+.soft-dark{color:#B9C6E4}
+.sub{font-size:40px;line-height:1.4;color:#B9C6E4;margin-top:32px}
+.byline{font-size:30px;color:#F5F6FA;margin-top:auto}
+.small{font-size:24px;line-height:1.5;color:#3D4A66}
+.lead{font-size:30px;line-height:1.5;color:#3D4A66;margin-top:40px}
+.strong{font-weight:700;color:#14213D}
+
+@keyframes rise{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{from{opacity:0;transform:scale(0.8)}to{opacity:1;transform:scale(1)}}
+@keyframes grow{from{transform:translateY(400px)}to{transform:translateY(0)}}
+.in{--i:0;animation:rise 500ms ease-out both;animation-delay:calc(var(--i) * 120ms)}
+.pop{--i:0;animation:pop 500ms ease-out both;animation-delay:calc(var(--i) * 120ms)}
+.fragment{opacity:0;transform:translateY(24px);transition:opacity 400ms ease-out,transform 400ms ease-out}
+.fragment.visible{opacity:1;transform:translateY(0)}
+
+.cards{display:flex;gap:32px;margin-top:48px}
+.card{flex:1;background:#FCFCFE;border:2px solid #D5DBEA;border-radius:20px;padding:36px 40px}
+.card-dark{flex:1;background:#14213D;border-radius:20px;padding:36px 40px}
+.card-t{font-size:40px;font-weight:700;line-height:1.3;color:#14213D;margin-bottom:12px}
+.card-b{font-size:30px;line-height:1.5;color:#3D4A66}
+.quote{font-size:30px;line-height:1.5;color:#2456C8;font-weight:500;margin-bottom:8px}
+.banner{background:#E4EAF8;border-radius:16px;padding:24px 36px;margin-top:32px}
+.banner-t{font-size:30px;line-height:1.5;color:#14213D;font-weight:500}
+
+.stats{display:flex;gap:64px;margin-top:56px}
+.stat{flex:1}
+.stat-n{font-size:180px;font-weight:700;line-height:1.1;color:#F5F6FA}
+.stat-l{font-size:40px;font-weight:700;line-height:1.3;color:#9DB8FF;margin-top:8px}
+.big{font-size:112px;font-weight:700;line-height:1.1;color:#2456C8}
+.big-dark{font-size:112px;font-weight:700;line-height:1.1;color:#F5F6FA}
+
+.qrow{display:flex;align-items:center;gap:40px;background:#FCFCFE;border:2px solid #D5DBEA;border-radius:20px;padding:32px 40px;margin-top:28px}
+.qn{font-size:64px;font-weight:700;line-height:1.1;color:#2456C8;width:120px}
+.qt{font-size:40px;line-height:1.4;color:#14213D;font-weight:500}
+
+table{width:100%;font-size:30px;color:#14213D;margin-top:40px}
+th{text-align:left}
+.hl{background:#DCE6FB}
+.num{text-align:right}
+
+.rowlabel-w{font-size:24px;font-weight:700;color:#2456C8;margin-top:28px;margin-bottom:8px}
+.rowlabel-r{font-size:24px;font-weight:700;color:#A85400;margin-top:20px;margin-bottom:8px}
+.pipe{display:flex;align-items:stretch;gap:12px}
+.node{flex:1;border-radius:16px;padding:18px 24px;background:#FCFCFE;border:2px solid #D5DBEA}
+.node-w{flex:1;border-radius:16px;padding:18px 24px;background:#E4EAF8;border:2px solid #2456C8}
+.node-r{flex:1;border-radius:16px;padding:18px 24px;background:#FBEBD9;border:2px solid #C96A00}
+.node-h{display:flex;align-items:center;gap:12px}
+.node-t{font-size:30px;font-weight:700;line-height:1.4;color:#14213D}
+.node-d{font-size:24px;line-height:1.4;color:#3D4A66;margin-top:4px}
+.tag-m{font-size:24px;line-height:1.2;color:#14213D;border:2px solid #14213D;border-radius:20px;padding:2px 14px}
+.tag-p{font-size:24px;line-height:1.2;color:#F5F6FA;background:#14213D;border-radius:20px;padding:4px 16px}
+.arrow-w{font-size:40px;font-weight:700;color:#2456C8;align-self:center;line-height:1}
+.arrow-r{font-size:40px;font-weight:700;color:#C96A00;align-self:center;line-height:1}
+.store{background:#14213D;border-radius:16px;padding:20px 28px;margin-top:20px}
+.store-h{display:flex;align-items:center;gap:20px}
+.store-t{font-size:30px;font-weight:700;color:#F5F6FA}
+.store-d{font-size:24px;color:#B9C6E4}
+.chips{display:flex;align-items:center;gap:12px;margin-top:12px}
+.chip-l{font-size:24px;color:#B9C6E4;line-height:1.2}
+.chip{font-size:24px;line-height:1.2;color:#F5F6FA;background:#2E3F66;border-radius:20px;padding:6px 18px}
+.gapx{width:28px}
+
+.cols{display:flex;gap:32px;margin-top:48px}
+.col-l{flex:1;display:flex;flex-direction:column}
+.formula{font-size:64px;font-weight:700;line-height:1.2;color:#F5F6FA;margin:20px 0}
+.kv{display:flex;gap:20px;margin-top:12px}
+.kv-k{font-size:30px;font-weight:700;color:#2456C8;width:48px;line-height:1.5}
+.kv-v{font-size:30px;line-height:1.5;color:#3D4A66;flex:1}
+.trio{display:flex;gap:24px;margin-top:28px}
+.pillbox{flex:1;background:#E4EAF8;border-radius:16px;padding:20px 28px}
+.pillbox-t{font-size:30px;line-height:1.4;color:#14213D;font-weight:500}
+
+.states{display:flex;gap:16px;margin-top:40px}
+.st-ok{font-size:30px;font-weight:700;line-height:1.2;color:#0F4D2E;background:#D3EEDD;border-radius:28px;padding:10px 28px}
+.st-rule{font-size:30px;font-weight:700;line-height:1.2;color:#173B91;background:#DCE6FB;border-radius:28px;padding:10px 28px}
+.st-unk{font-size:30px;font-weight:700;line-height:1.2;color:#6B3600;background:#FBE3C4;border-radius:28px;padding:10px 28px}
+.st-del{font-size:30px;font-weight:700;line-height:1.2;color:#3D4A66;background:#DDE1EA;border-radius:28px;padding:10px 28px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px}
+.rule{display:flex;gap:24px;background:#FCFCFE;border:2px solid #D5DBEA;border-radius:16px;padding:22px 28px}
+.rule-k{font-size:30px;font-weight:700;color:#2456C8;line-height:1.5;width:56px}
+.rule-v{font-size:30px;line-height:1.5;color:#14213D;flex:1}
+
+.exrow{display:flex;align-items:center;gap:24px;margin-top:40px}
+.exbox{background:#FCFCFE;border:2px solid #2456C8;border-radius:16px;padding:20px 36px}
+.exbox-t{font-size:40px;font-weight:700;color:#14213D;line-height:1.3}
+.exbox-d{font-size:24px;color:#3D4A66;line-height:1.4}
+.exarrow{font-size:30px;font-weight:700;color:#2456C8}
+.step{display:flex;align-items:center;gap:24px;margin-top:20px;background:#E4EAF8;border-radius:16px;padding:16px 28px}
+.step-k{font-size:30px;font-weight:700;color:#2456C8;width:56px}
+.step-v{font-size:30px;color:#14213D;line-height:1.4;flex:1}
+.outs{display:flex;gap:24px;margin-top:20px}
+.out-rule{flex:1;background:#DCE6FB;border-radius:16px;padding:22px 28px}
+.out-unk{flex:1;background:#FBE3C4;border-radius:16px;padding:22px 28px}
+.out-t{font-size:30px;font-weight:700;color:#14213D;line-height:1.4}
+.out-d{font-size:30px;color:#14213D;line-height:1.4;margin-top:4px}
+
+.flowstep{background:#E4EAF8;border-radius:14px;padding:16px 24px;margin-top:16px}
+.flowstep-t{font-size:30px;line-height:1.4;color:#14213D;font-weight:500}
+.down{font-size:30px;font-weight:700;color:#2456C8;line-height:1;margin-top:12px;text-align:center}
+.layer1{background:#FBEBD9;border-radius:14px;padding:16px 24px;margin-top:16px}
+.layer2{background:#F6D3A8;border-radius:14px;padding:16px 24px;margin-top:16px}
+.layer3{background:#EDB878;border-radius:14px;padding:16px 24px;margin-top:16px}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:40px}
+.tile{background:#FCFCFE;border:2px solid #D5DBEA;border-radius:20px;padding:28px 40px}
+.tile-n{font-size:64px;font-weight:700;line-height:1.2;color:#2456C8}
+.tile-d{font-size:30px;line-height:1.5;color:#3D4A66}
+.foot{font-size:24px;line-height:1.5;color:#3D4A66;margin-top:28px}
+
+.legend{display:flex;align-items:center;gap:12px;margin-top:28px}
+.sw-c{width:28px;height:28px;border-radius:6px;background:#2456C8}
+.sw-o{width:28px;height:28px;border-radius:6px;background:#E08A2C}
+.legend-t{font-size:24px;color:#14213D;line-height:1.2;margin-right:28px}
+.chart{display:flex;gap:40px;margin-top:12px;border-bottom:3px solid #14213D}
+.grp{flex:1;height:400px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;gap:12px}
+.bcol{--i:0;width:96px;display:flex;flex-direction:column;align-items:center;animation:grow 700ms ease-out both;animation-delay:calc(var(--i) * 70ms)}
+.bn{font-size:30px;font-weight:700;color:#14213D;line-height:1.3}
+.bc{width:96px;background:#2456C8;border-radius:8px 8px 0 0}
+.bo{width:96px;background:#E08A2C;border-radius:8px 8px 0 0}
+.xlabels{display:flex;gap:40px;margin-top:12px}
+.xl{flex:1;text-align:center;font-size:30px;font-weight:500;color:#14213D;line-height:1.3}
+
+.two{display:flex;gap:56px;margin-top:40px}
+.left{width:640px;display:flex;flex-direction:column;gap:28px}
+.right{flex:1;display:flex;flex-direction:column}
+.cap{font-size:30px;line-height:1.4;color:#3D4A66}
+.list{font-size:30px;line-height:1.5;color:#14213D;margin-top:12px;padding-left:44px}
+.note{background:#FBEBD9;border-radius:16px;padding:20px 28px;margin-top:24px}
+.note-t{font-size:24px;line-height:1.5;color:#14213D}
+
+.closing{display:flex;gap:48px;margin-top:64px}
+.cl{flex:1}
+.cl-l{font-size:30px;font-weight:700;color:#F5F6FA;line-height:1.4;margin-top:8px}
+.cl-d{font-size:24px;color:#B9C6E4;line-height:1.4}
+.thanks{font-size:40px;font-weight:700;color:#9DB8FF;margin-top:auto}
+
+#stage section{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none}
+#stage section.active{display:flex;animation:slidefade 350ms ease-out both}
+@keyframes slidefade{from{opacity:0}to{opacity:1}}
+#bar{position:fixed;left:0;bottom:0;height:4px;background:#2456C8;transition:width 300ms;z-index:5}
+#pg{position:fixed;right:16px;bottom:12px;font-size:14px;color:#8FA0C4;z-index:5;font-variant-numeric:tabular-nums}
+#hint{position:fixed;left:16px;bottom:12px;font-size:14px;color:#8FA0C4;z-index:5;transition:opacity 600ms}
+@media (prefers-reduced-motion:reduce){#stage *{animation:none!important;transition:none!important}}
+@media print{html,body{overflow:visible;height:auto;background:none}#stage{position:static;transform:none!important;height:auto;overflow:visible}#stage section{display:flex!important;position:relative;page-break-after:always;animation:none!important}#stage *{animation:none!important}.fragment{opacity:1!important;transform:none!important}#bar,#pg,#hint{display:none}@page{size:1920px 1080px;margin:0}}
+</style>
+</head>
+<body>
+<div id="stage">
+<section id="cover" class="dark" data-transition="fade">
+<p class="eyebrow-dark in">人工智慧學系 畢業專題 · 第 11 組</p>
+<h1 class="in" style="--i:1">CertiCore Agent Memory</h1>
+<p class="sub in" style="--i:2">以引文查核與真值維護處理會變動的長期對話記憶</p>
+<p class="byline in" style="--i:4">林子軒　｜　指導教授：蘇豐文 教授</p>
+</section>
+<section id="problem" data-transition="fade">
+<p class="eyebrow">研究背景</p>
+<h2>使用者的資料不是靜態的</h2>
+<div class="cards">
+<div class="card in" style="--i:1"><p class="card-t">更正</p><p class="quote">「我換到 B 公司了。」</p><p class="card-b">雇主這筆資料要換成新值。</p></div>
+<div class="card in" style="--i:2"><p class="card-t">撤回</p><p class="quote">使用者要求忘記</p><p class="card-b">這筆資料之後不該再被答出來。</p></div>
+<div class="card in" style="--i:3"><p class="card-t">相依</p><p class="quote">保險由雇主提供</p><p class="card-b">換了雇主，保險也跟著受影響。</p></div>
+</div>
+<div class="banner fragment"><p class="banner-t">整段輸入模型，或只檢索相似片段：新舊說法並存，模型容易答出過期或已刪除的內容。</p></div>
+</section>
+<section id="gap" class="dark" data-transition="fade">
+<p class="eyebrow-dark">既有系統的表現</p>
+<h2 class="on-dark">MEME 評測中，六個記憶系統幾乎答不對</h2>
+<div class="stats">
+<div class="stat pop" style="--i:2"><p class="stat-n">3%</p><p class="stat-l">連鎖更新</p><p class="soft-dark">上游資料改變後，下游是否跟著更新</p></div>
+<div class="stat pop" style="--i:4"><p class="stat-n">1%</p><p class="stat-l">應表示不確定</p><p class="soft-dark">無法確定新值時，是否表示不確定</p></div>
+</div>
+<p class="small soft-dark" style="margin-top:auto">MEME [1] 論文中六個記憶系統在這兩種題型的平均答對率。</p>
+</section>
+<section id="questions" data-transition="push">
+<p class="eyebrow">研究問題</p>
+<h2>本研究探討三個問題</h2>
+<div class="qrow fragment" style="margin-top:56px"><p class="qn">Q1</p><p class="qt">每一筆記憶能否追溯到使用者的原話？</p></div>
+<div class="qrow fragment"><p class="qn">Q2</p><p class="qt">資料改變後，受影響的記憶能否不靠模型臨場判斷而被正確更新？</p></div>
+<div class="qrow fragment"><p class="qn">Q3</p><p class="qt">這些機制在方法定案前沒看過的資料上是否仍然有效？</p></div>
+</section>
+<section id="related" data-transition="fade">
+<p class="eyebrow">相關研究與定位</p>
+<h2>資料改變時，由誰來處理？</h2>
+<table class="in" style="--i:1">
+<tr><th style="width:26%">方法</th><th style="width:30%">記憶的形式</th><th>資料改變時</th></tr>
+<tr><td>整段對話或檢索</td><td>原始對話文字</td><td>新舊說法並存，由模型分辨</td></tr>
+<tr><td>Mem0 [2]</td><td>模型抽出的事實</td><td>由模型整併新舊記憶</td></tr>
+<tr><td>A-MEM [3]</td><td>互相連結的筆記</td><td>新筆記觸發舊筆記更新，由模型執行</td></tr>
+<tr><td>Zep／Graphiti [4]</td><td>帶時間的知識圖譜</td><td>保留歷史關係</td></tr>
+<tr class="hl"><td>CertiCore（本研究）</td><td>事實、相依關係、規則</td><td>程式推導：改成新值，或標為不確定</td></tr>
+</table>
+<p class="foot">依各論文的描述整理。CertiCore 的狀態維護沿用真值維護系統 [7] 的概念：結論附著於它的依據，依據失效時結論跟著改變。</p>
+</section>
+<section id="arch" data-transition="fade">
+<p class="eyebrow">系統架構</p>
+<h2>模型只提出內容，程式決定寫入與狀態</h2>
+<p class="rowlabel-w">寫入管線 · 每一輪對話執行一次</p>
+<div class="pipe">
+<div class="node in" style="--i:0"><p class="node-t">使用者說一句話</p><p class="node-d">「我換到 B 公司了。」</p></div>
+<p class="arrow-w in" style="--i:1">→</p>
+<div class="node-w in" style="--i:1"><div class="node-h"><p class="node-t">1 抽取</p><p class="tag-m">模型</p></div><p class="node-d">提出事實、相依關係與規則</p></div>
+<p class="arrow-w in" style="--i:2">→</p>
+<div class="node-w in" style="--i:2"><div class="node-h"><p class="node-t">2 引文查核</p><p class="tag-p">程式</p></div><p class="node-d">引文與原話逐字相符才接受</p></div>
+<p class="arrow-w in" style="--i:3">→</p>
+<div class="node-w in" style="--i:3"><div class="node-h"><p class="node-t">3 計算狀態</p><p class="tag-p">程式</p></div><p class="node-d">寫入後推導每筆記憶的狀態</p></div>
+</div>
+<div class="store in" style="--i:4">
+<div class="store-h"><p class="store-t">記憶庫</p><p class="store-d">每一筆記憶都連著使用者的原話；紀錄只增不改</p></div>
+<div class="chips"><p class="chip-l">內容</p><p class="chip">事實</p><p class="chip">相依關係</p><p class="chip">規則</p><p class="chip">原話（出處）</p><div class="gapx"></div><p class="chip-l">狀態</p><p class="chip">有效</p><p class="chip">依規則推得</p><p class="chip">不確定</p><p class="chip">已刪除</p></div>
+</div>
+<p class="rowlabel-r">讀取管線 · 每個問題執行一次</p>
+<div class="pipe">
+<div class="node in" style="--i:5"><p class="node-t">使用者問問題</p><p class="node-d">「我現在的保險是什麼？」</p></div>
+<p class="arrow-r in" style="--i:6">→</p>
+<div class="node-r in" style="--i:6"><div class="node-h"><p class="node-t">4 混合檢索</p><p class="tag-p">程式</p></div><p class="node-d">取出相關記憶、狀態與原話</p></div>
+<p class="arrow-r in" style="--i:7">→</p>
+<div class="node-r in" style="--i:7"><div class="node-h"><p class="node-t">5 回答</p><p class="tag-m">模型</p></div><p class="node-d">只依取出內容作答並附引文</p></div>
+<p class="arrow-r in" style="--i:8">→</p>
+<div class="node in" style="--i:8"><div class="node-h"><p class="node-t">答案＋出處</p><p class="tag-p">程式</p></div><p class="node-d">引用的原話再經逐字核對</p></div>
+</div>
+</section>
+<section id="write" data-transition="fade">
+<p class="eyebrow">方法 3.1 · 寫入與引文查核</p>
+<h2>引文與原話逐字相符，才能寫入</h2>
+<div class="cols">
+<div class="card in" style="--i:1"><p class="card-t">候選記憶 m = (k, v, Q)</p>
+<div class="kv"><p class="kv-k">k</p><p class="kv-v">鍵：誰的哪一項資料</p></div>
+<div class="kv"><p class="kv-k">v</p><p class="kv-v">值</p></div>
+<div class="kv"><p class="kv-k">Q</p><p class="kv-v">一組引文 (s, a, b, ℓ)：第 s 句原話的第 a 到 b 個字元，內容為 ℓ</p></div>
+</div>
+<div class="card-dark in" style="--i:3"><p class="card-t on-dark">程式查核每一個引文</p><p class="formula">ℓ = T<span>s</span>[a : b]</p><p class="soft-dark">T<span>s</span> 是第 s 句原話。任何一個引文對不上，整筆候選就拒絕。</p></div>
+</div>
+<div class="trio">
+<div class="pillbox fragment"><p class="pillbox-t">取代舊值時，必須指明被取代的版本</p></div>
+<div class="pillbox fragment"><p class="pillbox-t">舊版本只標記失效，不刪除</p></div>
+<div class="pillbox fragment"><p class="pillbox-t">紀錄只增不改，以 SHA-256 雜湊鏈串接</p></div>
+</div>
+</section>
+<section id="states" data-transition="fade">
+<p class="eyebrow">方法 3.2 · 狀態語意（真值維護）</p>
+<h2>每筆記憶的狀態由四條規則決定</h2>
+<div class="states">
+<p class="st-ok pop" style="--i:1">有效</p><p class="st-rule pop" style="--i:2">依規則推得</p><p class="st-unk pop" style="--i:3">不確定</p><p class="st-del pop" style="--i:4">已刪除</p>
+</div>
+<div class="grid2">
+<div class="rule fragment"><p class="rule-k">E1</p><p class="rule-v">明確的陳述依寫入順序套用；值與前一版不同才算一次改變，刪除也算。</p></div>
+<div class="rule fragment"><p class="rule-k">E2</p><p class="rule-v">上游 u 改變時，影響先前已宣告相依於 u、且之後沒有被重新陳述的屬性。</p></div>
+<div class="rule fragment"><p class="rule-k">E3</p><p class="rule-v">有事先宣告的規則、且 u 的新狀態確定，就依規則推得新值；否則標為不確定，保留先前的值。</p></div>
+<div class="rule fragment"><p class="rule-k">E4</p><p class="rule-v">狀態改變繼續往下游傳遞；位於循環相依上，或離改變處超過 8 層，一律標為不確定。</p></div>
+</div>
+<p class="foot strong">這個程序不呼叫模型：同樣的記憶必定得到同樣的結果。兩個獨立實作以隨機產生的歷史互相比對。</p>
+</section>
+<section id="example" data-transition="fade">
+<p class="eyebrow">例子</p>
+<h2>換了公司之後，保險是什麼？</h2>
+<div class="exrow">
+<div class="exbox in" style="--i:1"><p class="exbox-t">雇主</p><p class="exbox-d">上游 u</p></div>
+<p class="exarrow in" style="--i:2">← 相依 —</p>
+<div class="exbox in" style="--i:3"><p class="exbox-t">保險</p><p class="exbox-d">下游 a：保險由雇主提供</p></div>
+</div>
+<div class="step fragment"><p class="step-k">E1</p><p class="step-v">使用者說「我換到 B 公司了。」：雇主改成 B 公司，算一次改變。</p></div>
+<div class="step fragment"><p class="step-k">E2</p><p class="step-v">保險先前已宣告相依於雇主，之後沒有被重新陳述：受到影響。</p></div>
+<div class="outs fragment">
+<div class="out-rule"><p class="out-t">E3 · 事先有規則</p><p class="out-d">依規則推得新值，狀態為「依規則推得」。</p></div>
+<div class="out-unk"><p class="out-t">E3 · 沒有規則</p><p class="out-d">標為「不確定」並保留先前的值；回答時表示不確定，不讓模型自己猜。</p></div>
+</div>
+</section>
+<section id="read" data-transition="fade">
+<p class="eyebrow">方法 3.3 · 混合檢索與三種讀法</p>
+<h2>只把查得到出處的內容交給模型</h2>
+<div class="cols">
+<div class="card in" style="--i:1"><p class="card-t">混合檢索</p>
+<div class="flowstep"><p class="flowstep-t">BM25 ＋ 句向量餘弦相似度，各自排序</p></div>
+<p class="down">↓</p>
+<div class="flowstep" style="margin-top:12px"><p class="flowstep-t">倒數名次融合（RRF）合併兩種排名</p></div>
+<p class="down">↓</p>
+<div class="flowstep" style="margin-top:12px"><p class="flowstep-t">取分數最高的 32 筆；證據上限 24,576 位元組</p></div>
+</div>
+<div class="card in" style="--i:3"><p class="card-t">三種讀法，逐層增加</p>
+<div class="layer1 fragment"><p class="flowstep-t"><b>基本</b>：記憶與狀態</p></div>
+<div class="layer2 fragment"><p class="flowstep-t"><b>加上歷史</b>：再附各版本的值</p></div>
+<div class="layer3 fragment"><p class="flowstep-t"><b>加強</b>：再附最多 8 句相關原話，排除提到已刪除內容者</p></div>
+</div>
+</div>
+<p class="foot strong">答案必須引用交給模型的原話，程式再逐字核對。</p>
+</section>
+<section id="setup" data-transition="push">
+<p class="eyebrow">實驗設計</p>
+<h2>在方法定案前沒看過的 100 個情節上驗證</h2>
+<div class="tiles">
+<div class="tile in" style="--i:1"><p class="tile-n">100 個情節</p><p class="tile-d">依 MEME filler32k 公開流程新產生：個人生活 50、軟體專案 50</p></div>
+<div class="tile in" style="--i:2"><p class="tile-n">約 3.5 萬 tokens</p><p class="tile-d">每個情節約 20 次對話，在變動前後各問一輪</p></div>
+<div class="tile in" style="--i:3"><p class="tile-n">Qwen3.8-27B</p><p class="tile-d">主模型，vLLM 自行架設；關閉思考模式、不取樣，各組相同</p></div>
+<div class="tile in" style="--i:4"><p class="tile-n">κ = 0.965</p><p class="tile-d">裁判模型 Qwen2.5-32B-Instruct；144 題人工標記題中 142 題一致</p></div>
+</div>
+<p class="foot">計分排除變動前就答錯、變動後碰巧答對的題目 ｜ 以情節為單位 bootstrap 2,000 次求 95% 信賴區間 ｜ 比較項目與成功標準在實驗前寫下</p>
+</section>
+<section id="results" data-transition="fade">
+<p class="eyebrow">結果 · 與對照組比較</p>
+<h2>和資料變動最相關的三種題型，提升最多</h2>
+<div class="legend"><div class="sw-c"></div><p class="legend-t">CertiCore</p><div class="sw-o"></div><p class="legend-t">對照組（整段對話直接輸入同一個模型）</p><p class="legend-t">答對率（%）</p></div>
+<div class="chart">
+<div class="grp"><div class="bcol" style="--i:0"><p class="bn">44</p><div class="bc" style="height:154px"></div></div><div class="bcol" style="--i:1"><p class="bn">7</p><div class="bo" style="height:24px"></div></div></div>
+<div class="grp"><div class="bcol" style="--i:2"><p class="bn">55</p><div class="bc" style="height:192px"></div></div><div class="bcol" style="--i:3"><p class="bn">2</p><div class="bo" style="height:7px"></div></div></div>
+<div class="grp"><div class="bcol" style="--i:4"><p class="bn">90</p><div class="bc" style="height:315px"></div></div><div class="bcol" style="--i:5"><p class="bn">48</p><div class="bo" style="height:168px"></div></div></div>
+<div class="grp"><div class="bcol" style="--i:6"><p class="bn">99</p><div class="bc" style="height:346px"></div></div><div class="bcol" style="--i:7"><p class="bn">99</p><div class="bo" style="height:346px"></div></div></div>
+<div class="grp"><div class="bcol" style="--i:8"><p class="bn">90</p><div class="bc" style="height:315px"></div></div><div class="bcol" style="--i:9"><p class="bn">91</p><div class="bo" style="height:318px"></div></div></div>
+<div class="grp"><div class="bcol" style="--i:10"><p class="bn">40</p><div class="bc" style="height:140px"></div></div><div class="bcol" style="--i:11"><p class="bn">38</p><div class="bo" style="height:133px"></div></div></div>
+</div>
+<div class="xlabels"><p class="xl">連鎖更新</p><p class="xl">應表示不確定</p><p class="xl">刪除</p><p class="xl">精確回想</p><p class="xl">追蹤</p><p class="xl">彙總</p></div>
+<div class="banner fragment"><p class="banner-t">連鎖更新、應表示不確定、刪除約高 37、53、42 個百分點；精確回想、追蹤、彙總大致持平。</p></div>
+</section>
+<section id="table" data-transition="fade">
+<p class="eyebrow">結果 · 與基準寫法比較</p>
+<h2>改良寫入方法後，三種題型顯著提升</h2>
+<table class="in" style="--i:1">
+<tr><th style="width:22%">題型</th><th class="num" style="width:15%">基準寫法</th><th class="num" style="width:15%">CertiCore</th><th class="num" style="width:28%">差值 [95% CI]</th><th class="num">區間不含 0</th></tr>
+<tr><td>連鎖更新</td><td class="num">59/162</td><td class="num">71/162</td><td class="num">+0.07 [−0.04, 0.18]</td><td class="num">否</td></tr>
+<tr class="hl"><td>應表示不確定</td><td class="num">42/134</td><td class="num">74/134</td><td class="num">+0.24 [0.13, 0.34]</td><td class="num">是</td></tr>
+<tr><td>刪除</td><td class="num">83/100</td><td class="num">90/100</td><td class="num">+0.07 [−0.03, 0.17]</td><td class="num">否</td></tr>
+<tr><td>精確回想</td><td class="num">99/100</td><td class="num">99/100</td><td class="num">0.00 [−0.05, 0.05]</td><td class="num">否</td></tr>
+<tr class="hl"><td>追蹤</td><td class="num">75/100</td><td class="num">90/100</td><td class="num">+0.15 [0.04, 0.25]</td><td class="num">是</td></tr>
+<tr class="hl"><td>彙總</td><td class="num">25/100</td><td class="num">40/100</td><td class="num">+0.15 [0.02, 0.27]</td><td class="num">是</td></tr>
+</table>
+<p class="foot">答對題數（答對／題數）。兩組都用加強讀法，只差在寫入方法；差值為 CertiCore 減基準寫法。CertiCore 有 16 個情節是補跑的，只用其餘 84 個時結論相同。</p>
+</section>
+<section id="analysis" data-transition="fade">
+<p class="eyebrow">分析與討論</p>
+<h2>失分主要發生在寫入階段</h2>
+<div class="two">
+<div class="left">
+<div class="pop" style="--i:1"><p class="big">39 / 40</p><p class="cap">20 個調整用情節的 40 題錯誤中，39 題發生在寫入階段</p></div>
+<div class="pop" style="--i:3"><p class="big">19 → 46</p><p class="cap">改用新寫入方法後的通過題數</p></div>
+</div>
+<div class="right">
+<h3 class="in" style="--i:2">因此修正三種寫入錯誤</h3>
+<ol class="list fragment">
+<li>同一件事出現多種說法時，只擱置衝突的那一筆，不再拒收整句</li>
+<li>依原話中的名稱與值辨識屬性，不合併到籠統的名稱</li>
+<li>條件句只存成規則，條件成立才生效</li>
+</ol>
+<div class="note fragment"><p class="note-t"><b>事後分析：</b>公開資料產生程式會額外加入新值條件句，可能影響連鎖更新的測試結果。初步移除後，CertiCore 在連鎖更新與不確定性判斷上仍有較好的表現，但樣本數有限，仍需進一步驗證。</p></div>
+</div>
+</div>
+</section>
+<section id="limits" data-transition="push">
+<p class="eyebrow">限制與未來工作</p>
+<h2>目前的結果仍需進一步驗證</h2>
+<div class="cards">
+<div class="card in" style="--i:1"><p class="card-t">研究限制</p>
+<ol class="list">
+<li>追蹤與彙總仍有改善空間；彙總只有 40%，容易在讀取階段遺漏資訊</li>
+<li>尚未在相同模型與資料條件下，與外部方法比較</li>
+<li>引文查核只能確認引用內容存在於原始對話，無法保證模型理解正確</li>
+<li>修正資料後的實驗尚未完成</li>
+</ol></div>
+<div class="card in" style="--i:3"><p class="card-t">未來工作</p>
+<ol class="list">
+<li>優先改善記憶讀取與資訊彙總，降低資訊遺漏</li>
+<li>在相同條件下加入 Mem0、A-MEM 等方法做公平比較</li>
+<li>建立答案與引文的人工查核機制</li>
+<li>完成資料修正後的實驗，確認各任務上的實際效果</li>
+</ol></div>
+</div>
+</section>
+<section id="closing" class="dark">
+<p class="eyebrow-dark">結語</p>
+<h2 class="on-dark">記憶可追溯到原話，狀態由程式而非模型維護</h2>
+<div class="closing">
+<div class="cl pop" style="--i:1"><p class="big-dark">44%</p><p class="cl-l">連鎖更新</p><p class="cl-d">對照組 7%</p></div>
+<div class="cl pop" style="--i:2"><p class="big-dark">55%</p><p class="cl-l">應表示不確定</p><p class="cl-d">對照組 2%</p></div>
+<div class="cl pop" style="--i:3"><p class="big-dark">90%</p><p class="cl-l">刪除</p><p class="cl-d">對照組 48%</p></div>
+</div>
+<p class="thanks in" style="--i:5">謝謝聆聽，敬請指教。</p>
+</section>
+</div>
+<div id="bar"></div><div id="pg"></div><div id="hint">← → 或點擊翻頁 · F 全螢幕</div>
+<script>
+(function(){
+var stage=document.getElementById('stage'),slides=[].slice.call(stage.querySelectorAll('section')),cur=0;
+function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='scale('+s+') translate(-50%,-50%)';}
+function frags(i){return [].slice.call(slides[i].querySelectorAll('.fragment'));}
+function show(i,allVisible){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;
+frags(i).forEach(function(f){f.classList.toggle('visible',!!allVisible);});
+slides[i].classList.add('active');
+document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';
+document.getElementById('pg').textContent=(i+1)+' / '+slides.length;
+history.replaceState(null,'','#'+(i+1));}
+function next(){var f=frags(cur).filter(function(x){return !x.classList.contains('visible');});
+if(f.length){f[0].classList.add('visible');return;} if(cur<slides.length-1)show(cur+1,false);}
+function prev(){var f=frags(cur).filter(function(x){return x.classList.contains('visible');});
+if(f.length){f[f.length-1].classList.remove('visible');return;} if(cur>0)show(cur-1,true);}
+addEventListener('resize',fit);fit();
+addEventListener('keydown',function(e){var k=e.key;
+if(k==='ArrowRight'||k==='ArrowDown'||k===' '||k==='PageDown'||k==='Enter'){e.preventDefault();next();}
+else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){e.preventDefault();prev();}
+else if(k==='Home')show(0,false);else if(k==='End')show(slides.length-1,true);
+else if(k==='f'||k==='F'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}
+hide();});
+var tx=null;
+addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
+addEventListener('touchend',function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx;tx=null;
+if(Math.abs(d)>40){d<0?next():prev();}else{e.changedTouches[0].clientX<innerWidth*0.3?prev():next();}hide();e.preventDefault();});
+addEventListener('click',function(e){e.clientX<innerWidth*0.3?prev():next();hide();});
+function hide(){document.getElementById('hint').style.opacity=0;}
+var n=parseInt(location.hash.slice(1),10);show(n>0?n-1:0,false);
+})();
+</script>
+</body>
+</html>
